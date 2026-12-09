@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주식 매매 5단계 원칙 체크리스트</title>
+  <style>
+    :root {
+      --forest: #123126;
+      --forest-mid: #1d4d3c;
+      --emerald: #1f7a5c;
+      --emerald-dark: #155c44;
+      --mint-bg: #eaf5f0;
+      --sage: #2b8a6b;
+      --sage-bg: #e1f3ec;
+      --amber: #c96a1b;
+      --amber-dark: #a6520e;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --ink: #182b24;
+      --muted: #4b665c;
+      --line: #c4d8cf;
+      --bg: #eef5f1;
+      --white: #ffffff;
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      transition: background .16s, border-color .16s, color .16s, box-shadow .16s;
+    }
+    button { cursor: pointer; }
+
+    /* 상단 헤더 */
+    .mast {
+      background: radial-gradient(ellipse at 85% 30%, #3ca37e38, transparent 48%),
+                  linear-gradient(120deg, #102a20, #1b4938 62%, #296b53);
+      color: #fff;
+      padding: 24px 0 28px;
+      border-bottom: 3px solid #6ec9a7;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: auto;
+      padding: 0 20px;
+    }
+    .mast-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #cbe5da;
+      margin-bottom: 10px;
+    }
+    .badge-pill {
+      background: #ffffff18;
+      border: 1px solid #96d6bc55;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .mast h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3.5vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+    .mast p {
+      margin: 0;
+      color: #d4ebe1;
+      font-size: 14px;
+    }
+
+    /* 메인 컨테이너 & 카드 */
+    .container {
+      max-width: 980px;
+      margin: 22px auto 50px;
+      padding: 0 20px;
+    }
+    .card {
+      background: var(--white);
+      border: 1px solid #c2d6cd;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 5px 18px #16382b06;
+      margin-bottom: 18px;
+    }
+
+    /* 상단 액션 버튼 바 */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .toolbar-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--forest-mid);
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--emerald);
+      color: #fff;
+      border: 1px solid var(--emerald-dark);
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-weight: 800;
+    }
+    .btn-primary:hover { background: var(--emerald-dark); }
+    .btn-accent {
+      background: var(--amber);
+      color: #fff;
+      border: 1px solid var(--amber-dark);
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-weight: 800;
+    }
+    .btn-accent:hover { background: var(--amber-dark); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--forest-mid);
+      border: 1px solid #b2cbc0;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-weight: 700;
+    }
+    .btn-secondary:hover { background: #e6f2ec; }
+
+    /* 매매 기본 정보 입력 폼 */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: #f2f8f5;
+      border: 1px solid #bdd4ca;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .meta-grid label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--forest-mid);
+    }
+    .meta-grid input, .meta-grid select {
+      border: 1px solid #adc7bc;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .meta-grid input:focus, .meta-grid select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px #1f7a5c22;
+    }
+
+    /* 점검 현황 요약 대시보드 */
+    .status-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .status-box {
+      background: #f5faf7;
+      border: 1px solid #c9ddd4;
+      border-radius: 12px;
+      padding: 13px 16px;
+    }
+    .status-box span.lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .status-box strong {
+      display: block;
+      font-size: 20px;
+      color: var(--forest);
+      margin-top: 2px;
+    }
+    .meter {
+      height: 8px;
+      background: #d2e3dc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .meter > div {
+      height: 100%;
+      background: var(--emerald);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .verdict-pass { color: var(--emerald) !important; }
+    .verdict-warn { color: var(--amber) !important; }
+    .verdict-fail { color: var(--danger) !important; }
+
+    /* 단계별 체크리스트 카드 */
+    .stage-card {
+      border: 1px solid #c2d6cd;
+      border-radius: 15px;
+      background: #fff;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px #16382b05;
+    }
+    .stage-head {
+      background: var(--forest-mid);
+      color: #fff;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stage-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-badge {
+      background: #ffffff22;
+      border: 1px solid #ffffff55;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .stage-stats {
+      font-size: 12.5px;
+      font-weight: 800;
+      background: #ffffff20;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .check-list {
+      padding: 14px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid #d1e2db;
+      border-radius: 11px;
+      padding: 11px 14px;
+      background: #fff;
+    }
+    .check-row.state-yes {
+      background: var(--sage-bg);
+      border-color: var(--sage);
+    }
+    .check-row.state-no {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+    }
+    .check-q {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      flex: 1;
+      word-break: keep-all;
+    }
+    .check-row.state-yes .check-q { color: var(--forest); }
+    .check-row.state-no .check-q { color: #7f1d1d; }
+
+    /* YES / NO 선택 버튼 그룹 */
+    .yn-group {
+      display: inline-flex;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .yn-btn {
+      min-width: 58px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #bdd4ca;
+      background: #fff;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+    .yn-btn:hover {
+      border-color: var(--forest-mid);
+      color: var(--forest);
+    }
+    .yn-btn.yes.active {
+      background: var(--emerald);
+      border-color: var(--emerald-dark);
+      color: #fff;
+      box-shadow: 0 2px 6px #1f7a5c33;
+    }
+    .yn-btn.no.active {
+      background: var(--danger);
+      border-color: #991b1b;
+      color: #fff;
+      box-shadow: 0 2px 6px #b91c1c33;
+    }
+
+    /* 단계별 내 의견 입력칸 */
+    .stage-opinion {
+      padding: 10px 16px 16px;
+    }
+    .stage-opinion-box {
+      background: #f6faf8;
+      border: 1px solid #cde0d8;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stage-opinion-box label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--forest-mid);
+      margin-bottom: 5px;
+    }
+    .stage-opinion-box textarea {
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid #b8d0c6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      font-size: 13.5px;
+      resize: vertical;
+    }
+
+    /* 종합 의견 카드 */
+    .final-opinion-card {
+      border: 2px solid var(--emerald);
+      background: #f8fcfa;
+    }
+    .final-opinion-card textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1px solid #a8c7ba;
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      font-size: 14.5px;
+      resize: vertical;
+    }
+
+    /* 저장된 기록 목록 */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid #cbe0d7;
+      border-radius: 10px;
+      background: #f7fbf9;
+      font-size: 13.5px;
+    }
+
+    /* PDF 저장 / A4 인쇄 전용 스타일 */
+    .print-header { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      body { background: #fff !important; font-size: 11.5px; line-height: 1.4; }
+      .mast, .no-print, #historyCard { display: none !important; }
+      .container { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .print-header {
+        display: flex !important;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #123126;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 10px 12px !important;
+        margin-bottom: 10px !important;
+      }
+      .meta-grid {
+        padding: 8px 10px !important;
+        gap: 8px !important;
+        background: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .meta-grid input, .meta-grid select {
+        border: none !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+        padding: 2px 4px !important;
+        font-weight: 700;
+      }
+      .status-bar { margin-top: 8px !important; gap: 8px !important; }
+      .status-box { padding: 7px 10px !important; }
+      .status-box strong { font-size: 14px !important; }
+
+      .stage-card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        margin-bottom: 9px !important;
+      }
+      .stage-head {
+        background: #1d4d3c !important;
+        color: #fff !important;
+        padding: 6px 12px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .stage-head h3 { font-size: 13.5px !important; }
+      .check-list { padding: 8px 10px 4px !important; gap: 5px !important; }
+      .check-row {
+        padding: 5px 9px !important;
+        border-radius: 6px !important;
+        border-color: #cbd5e1 !important;
+      }
+      .check-row.state-yes {
+        background: #e1f3ec !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .check-row.state-no {
+        background: #fef2f2 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .check-q { font-size: 11.5px !important; }
+      .yn-btn {
+        min-width: 42px !important;
+        padding: 2px 7px !important;
+        font-size: 10.5px !important;
+      }
+      .yn-btn.yes.active {
+        background: #1f7a5c !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .yn-btn.no.active {
+        background: #b91c1c !important;
+        color: #fff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .stage-opinion { padding: 4px 10px 8px !important; }
+      .stage-opinion-box { padding: 6px 8px !important; }
+      .stage-opinion-box textarea {
+        min-height: 36px !important;
+        font-size: 11px !important;
+        padding: 4px 6px !important;
+        border-color: #cbd5e1 !important;
+      }
+      .final-opinion-card { break-inside: avoid; }
+      .final-opinion-card textarea {
+        min-height: 60px !important;
+        font-size: 11.5px !important;
+        padding: 6px 8px !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .status-bar { grid-template-columns: 1fr; }
+      .check-row { flex-direction: column; align-items: flex-start; }
+      .yn-group { align-self: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="mast">
+    <div class="wrap">
+      <div class="mast-top">
+        <span class="badge-pill">TRADING SYSTEM CHECKLIST</span>
+        <span>5단계 원칙 점검 · 자금관리 · 드로다운 방어</span>
+      </div>
+      <h1>주식 매매 5단계 원칙 체크리스트</h1>
+      <p>매매 날짜와 종목을 기록하고 1~5단계 항목별 YES / NO 및 단계별·종합 의견을 작성해 PDF로 보관하세요.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 인쇄 시 상단 헤더 -->
+    <div class="print-header">
+      <div>
+        <h2 style="margin:0; color:#123126; font-size:18px;">주식 매매 5단계 원칙 점검 일지</h2>
+        <span style="font-size:11px; color:#4b665c;">1단계 살아남기 · 2단계 엣지 · 3단계 일관성 · 4단계 회복력 · 5단계 드로다운 관리</span>
+      </div>
+      <div style="font-size:11px; color:#4b665c;">출력일시: <span id="printTimestamp"></span></div>
+    </div>
+
+    <!-- 매매 기본 정보 및 요약 -->
+    <section class="card">
+      <div class="toolbar no-print">
+        <h2 class="toolbar-title">매매 기록 정보</h2>
+        <div class="btn-group">
+          <button type="button" class="btn-secondary" onclick="resetForm()">선택·의견 초기화</button>
+          <button type="button" class="btn-primary" onclick="saveRecord()">기록 저장하기</button>
+          <button type="button" class="btn-accent" onclick="exportToPDF()">PDF 저장 / 인쇄</button>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <label>매매 날짜
+          <input type="date" id="tradeDate">
+        </label>
+        <label>종목명
+          <input type="text" id="stockName" placeholder="예: KODEX 200, KODEX 코스닥150">
+        </label>
+        <label>점검 시점
+          <select id="tradePhase">
+            <option value="매수 진입 전 점검">매수 진입 전 점검</option>
+            <option value="장 마감 / 청산 후 복기">장 마감 / 청산 후 복기</option>
+            <option value="주간 / 월간 원칙 점검">주간 / 월간 원칙 점검</option>
+          </select>
+        </label>
+        <label>계좌 / 매매 전략
+          <input type="text" id="strategyNote" placeholder="예: ISA 계좌 / 20일선 스윙">
+        </label>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-box">
+          <span class="lbl">전체 항목 응답 현황 (총 20문항)</span>
+          <strong id="answeredText">0 / 20 응답 완료</strong>
+          <div class="meter"><div id="answeredBar"></div></div>
+        </div>
+        <div class="status-box">
+          <span class="lbl">YES / NO 집계</span>
+          <strong id="ynSummaryText">YES 0개 · NO 0개</strong>
+          <span class="lbl" id="yesRateText">응답 대비 YES 비율: 0%</span>
+        </div>
+        <div class="status-box">
+          <span class="lbl">1단계(살아남기) 판정</span>
+          <strong id="stage1Verdict" class="verdict-warn">점검 미완료</strong>
+          <span class="lbl" id="stage1Sub">6개 항목 모두 YES여야 안전합니다.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1~5단계 체크리스트 렌더링 영역 -->
+    <section id="stagesContainer"></section>
+
+    <!-- 맨 마지막 종합 의견 작성란 -->
+    <section class="card final-opinion-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:17.5px; color:var(--forest);">종합 의견</h3>
+        <span style="font-size:12px; font-weight:700; color:var(--emerald);">전체 매매 총평 및 다음 매매 개선점</span>
+      </div>
+      <textarea id="finalOpinion" placeholder="1~5단계 점검 결과를 바탕으로 오늘 매매에 대한 종합 의견과 다음 거래에서 반드시 지킬 핵심 다짐을 작성하세요."></textarea>
+    </section>
+
+    <!-- 브라우저 저장 기록 -->
+    <section class="card no-print" id="historyCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:16.5px; color:var(--forest-mid);">저장된 매매 점검 기록 (브라우저 보관)</h3>
+        <button type="button" class="btn-secondary" style="font-size:12px; padding:5px 10px;" onclick="clearAllHistory()">전체 기록 삭제</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY_CURRENT = 'trading_5stage_current_v1';
+    const STORAGE_KEY_HISTORY = 'trading_5stage_history_v1';
+
+    const STAGES_DATA = [
+      {
+        id: 'stage1',
+        badge: '1단계',
+        title: '살아남기',
+        questions: [
+          '1. 손실 한도를 단 한번도 넘기지 않았는가?',
+          '2. 손절을 기계적으로 수행했는가? 손절 기준을 넘긴적은 없는가?',
+          '3. 손절을 망설이진 않았는가?',
+          '4. 원칙을 어기고 과도한 규모의 포지션을 잡은 적은 없는가?',
+          '5. 각각의 개별 거래 손실 규모는 전체 자본의 2%이내였는가?',
+          '6. 매매 횟수는 적정했는가?'
+        ]
+      },
+      {
+        id: 'stage2',
+        badge: '2단계',
+        title: '엣지 발견하기',
+        questions: [
+          '1. 테스트 기간동안 정해둔 한 가지 기법으로만 매매를 진행했는가?',
+          '2. 벡테스팅으로 매매 전략을 제대로 검증했는가?',
+          '3. 전략의 승률과 손익비를 통계적으로 산출한 뒤 전략의 기댓값이 얼마인지 알고 있는가?',
+          '4. 매매 전 작성한 Not-to-Do 리스트를 완벽하게 지켰는가?'
+        ]
+      },
+      {
+        id: 'stage3',
+        badge: '3단계',
+        title: '단순화 및 일관성 유지',
+        questions: [
+          '1. 자신의 진입, 청산, 자금 관리 원칙을 누구나 이해할 수 있을만큼 설명할 수 있는가?',
+          '2. 차트나 매매 시스템에 불필요한 보조지표나 노이즈를 제거하고 최대한 단순화했는가?',
+          '3. 정해진 원칙이 지루하게 느껴질지라도 예외 없이 기계적으로 매매를 반복했는가?',
+          '4. 현재의 매매 시스템이 나의 일상이나 라이프스타일과 충돌하지 않고 편안하게 유지되는가?'
+        ]
+      },
+      {
+        id: 'stage4',
+        badge: '4단계',
+        title: '회복력 구축',
+        questions: [
+          '1. 연속적인 손실이 발생했을 때 이를 시장의 자연스러운 현상으로 받아들였는가?',
+          '2. 스트레스나 심리적 어려움이 있을 때 이를 회복하는 나만의 루틴을 실행했는가?',
+          '3. 연속 손실이후에도 다음 거래에서 기존과 동일하게 원칙대로 진입할 수 있는가?'
+        ]
+      },
+      {
+        id: 'stage5',
+        badge: '5단계',
+        title: '드로다운 관리',
+        questions: [
+          '1. 시장의 흐름이 불리해지거나 컨디션이 저하되었을 때 방어하는 법이 준비되었나?',
+          '2. 본인의 허용 가능한 최대 낙폭 한도를 설정하고 그 수치를 철저히 지키고 있는가?',
+          '3. 단순 수익률보다 위험 대비 수익률을 나타내는 지표를 주기적으로 계산하며 안정성을 점검하고 있는가?'
+        ]
+      }
+    ];
+
+    // 상태 객체: answers = { "stage1-0": "YES" | "NO" }, opinions = { "stage1": "..." }
+    let state = {
+      answers: {},
+      opinions: {},
+      finalOpinion: ''
+    };
+
+    let historyRecords = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
+
+    function init() {
+      const savedCurrent = JSON.parse(localStorage.getItem(STORAGE_KEY_CURRENT));
+      if (savedCurrent) {
+        state = savedCurrent;
+      }
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      document.getElementById('tradeDate').value = `${yyyy}-${mm}-${dd}`;
+
+      const finalBox = document.getElementById('finalOpinion');
+      finalBox.value = state.finalOpinion || '';
+      finalBox.addEventListener('input', (e) => {
+        state.finalOpinion = e.target.value;
+        persistCurrent();
+      });
+
+      renderStages();
+      updateSummary();
+      renderHistory();
+    }
+
+    function persistCurrent() {
+      localStorage.setItem(STORAGE_KEY_CURRENT, JSON.stringify(state));
+    }
+
+    function renderStages() {
+      const container = document.getElementById('stagesContainer');
+      container.innerHTML = STAGES_DATA.map((stage) => {
+        let yesCnt = 0;
+        let noCnt = 0;
+
+        const rowsHTML = stage.questions.map((qText, qIdx) => {
+          const key = `${stage.id}-${qIdx}`;
+          const val = state.answers[key] || '';
+          if (val === 'YES') yesCnt++;
+          if (val === 'NO') noCnt++;
+
+          const rowClass = val === 'YES' ? 'state-yes' : (val === 'NO' ? 'state-no' : '');
+
+          return `
+            <div class="check-row ${rowClass}">
+              <div class="check-q">${qText}</div>
+              <div class="yn-group" role="group" aria-label="${qText}">
+                <button type="button" class="yn-btn yes ${val === 'YES' ? 'active' : ''}" onclick="setAnswer('${key}', 'YES')">YES</button>
+                <button type="button" class="yn-btn no ${val === 'NO' ? 'active' : ''}" onclick="setAnswer('${key}', 'NO')">NO</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const opinionVal = escapeHtml(state.opinions[stage.id] || '');
+
+        return `
+          <div class="stage-card">
+            <div class="stage-head">
+              <h3><span class="stage-badge">${stage.badge}</span> ${stage.title}</h3>
+              <span class="stage-stats">YES ${yesCnt} / NO ${noCnt} (총 ${stage.questions.length}항목)</span>
+            </div>
+            <div class="check-list">${rowsHTML}</div>
+            <div class="stage-opinion">
+              <div class="stage-opinion-box">
+                <label for="op-${stage.id}">${stage.badge} (${stage.title}) · 내 의견</label>
+                <textarea id="op-${stage.id}" placeholder="${stage.title} 단계에 대한 점검 소감이나 보완할 점을 기록하세요." oninput="setStageOpinion('${stage.id}', this.value)">${opinionVal}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setAnswer(key, choice) {
+      // 이미 선택된 버튼을 다시 누르면 선택 해제
+      if (state.answers[key] === choice) {
+        delete state.answers[key];
+      } else {
+        state.answers[key] = choice;
+      }
+      persistCurrent();
+      renderStages();
+      updateSummary();
+    }
+
+    function setStageOpinion(stageId, text) {
+      state.opinions[stageId] = text;
+      persistCurrent();
+    }
+
+    function updateSummary() {
+      let totalQ = 0;
+      let yesTotal = 0;
+      let noTotal = 0;
+
+      STAGES_DATA.forEach(s => {
+        s.questions.forEach((_, idx) => {
+          totalQ++;
+          const ans = state.answers[`${s.id}-${idx}`];
+          if (ans === 'YES') yesTotal++;
+          else if (ans === 'NO') noTotal++;
+        });
+      });
+
+      const answered = yesTotal + noTotal;
+      const pct = Math.round((answered / totalQ) * 100);
+      const yesPct = answered === 0 ? 0 : Math.round((yesTotal / answered) * 100);
+
+      document.getElementById('answeredText').textContent = `${answered} / ${totalQ} 응답 완료`;
+      document.getElementById('answeredBar').style.width = `${pct}%`;
+      document.getElementById('ynSummaryText').textContent = `YES ${yesTotal}개 · NO ${noTotal}개`;
+      document.getElementById('yesRateText').textContent = `응답 대비 YES 비율: ${yesPct}%`;
+
+      // 1단계 살아남기 6개 문항 판정
+      const s1Answers = [0, 1, 2, 3, 4, 5].map(i => state.answers[`stage1-${i}`]);
+      const s1HasNo = s1Answers.includes('NO');
+      const s1AllYes = s1Answers.every(a => a === 'YES');
+
+      const verdictEl = document.getElementById('stage1Verdict');
+      const subEl = document.getElementById('stage1Sub');
+
+      if (s1HasNo) {
+        verdictEl.textContent = '위험 신호 (NO 항목 발생)';
+        verdictEl.className = 'verdict-fail';
+        subEl.textContent = '1단계 리스크 관리 원칙 위반 항목을 즉시 점검하세요.';
+      } else if (s1AllYes) {
+        verdictEl.textContent = '1단계 통과 (6/6 YES)';
+        verdictEl.className = 'verdict-pass';
+        subEl.textContent = '손실 한도 및 포지션 원칙이 잘 지켜졌습니다.';
+      } else {
+        verdictEl.textContent = '점검 진행 중';
+        verdictEl.className = 'verdict-warn';
+        subEl.textContent = '6개 항목 모두 YES여야 안전합니다.';
+      }
+    }
+
+    function resetForm() {
+      if (!confirm('현재 체크된 YES/NO와 작성한 의견을 모두 초기화하시겠습니까?')) return;
+      state = { answers: {}, opinions: {}, finalOpinion: '' };
+      document.getElementById('finalOpinion').value = '';
+      persistCurrent();
+      renderStages();
+      updateSummary();
+    }
+
+    function saveRecord() {
+      const date = document.getElementById('tradeDate').value || '날짜 미입력';
+      const stock = document.getElementById('stockName').value.trim() || '종목 미입력';
+      const phase = document.getElementById('tradePhase').value;
+      const strategy = document.getElementById('strategyNote').value.trim();
+
+      let yesCnt = 0, noCnt = 0;
+      Object.values(state.answers).forEach(v => {
+        if (v === 'YES') yesCnt++;
+        if (v === 'NO') noCnt++;
+      });
+
+      const record = {
+        id: Date.now(),
+        date,
+        stock,
+        phase,
+        strategy,
+        summary: `YES ${yesCnt} / NO ${noCnt}`,
+        snapshot: JSON.parse(JSON.stringify(state))
+      };
+
+      historyRecords.unshift(record);
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyRecords));
+      renderHistory();
+      alert(`[${date} · ${stock}] 체크리스트 기록이 저장되었습니다.`);
+    }
+
+    function renderHistory() {
+      const listEl = document.getElementById('historyList');
+      if (historyRecords.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:13.5px; padding:6px 0;">저장된 기록이 없습니다. 상단의 <strong>기록 저장하기</strong> 버튼을 누르면 이곳에 보관됩니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = historyRecords.map((rec, idx) => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(rec.date)}</strong> · <strong style="color:var(--emerald);">${escapeHtml(rec.stock)}</strong>
+            <span style="color:var(--muted);">(${escapeHtml(rec.phase)} | ${escapeHtml(rec.summary)})</span>
+            ${rec.snapshot.finalOpinion ? `<div style="font-size:12.5px; color:var(--muted); margin-top:2px;">종합의견: ${escapeHtml(rec.snapshot.finalOpinion)}</div>` : ''}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-secondary" style="font-size:12px; padding:4px 9px;" onclick="loadRecord(${idx})">불러오기</button>
+            <button type="button" class="btn-secondary" style="font-size:12px; padding:4px 9px; color:#b91c1c;" onclick="deleteRecord(${idx})">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadRecord(idx) {
+      const rec = historyRecords[idx];
+      if (!rec) return;
+      document.getElementById('tradeDate').value = rec.date;
+      document.getElementById('stockName').value = rec.stock;
+      document.getElementById('tradePhase').value = rec.phase;
+      document.getElementById('strategyNote').value = rec.strategy || '';
+      state = JSON.parse(JSON.stringify(rec.snapshot));
+      document.getElementById('finalOpinion').value = state.finalOpinion || '';
+      persistCurrent();
+      renderStages();
+      updateSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRecord(idx) {
+      historyRecords.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyRecords));
+      renderHistory();
+    }
+
+    function clearAllHistory() {
+      if (!confirm('저장된 모든 기록을 삭제하시겠습니까?')) return;
+      historyRecords = [];
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      renderHistory();
+    }
+
+    function exportToPDF() {
+      document.getElementById('printTimestamp').textContent = new Date().toLocaleString('ko-KR');
+
+      const originalTitle = document.title;
+      const date = document.getElementById('tradeDate').value || '날짜미상';
+      const stock = document.getElementById('stockName').value.trim() || '종목미상';
+      document.title = `매매원칙체크리스트_${date}_${stock}`;
+
+      window.print();
+
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 500);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
