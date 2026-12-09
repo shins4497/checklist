@@ -41,6 +41,7 @@
       transition: background .16s, border-color .16s, color .16s, box-shadow .16s;
     }
     button { cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* 상단 헤더 */
     .mast {
@@ -119,12 +120,21 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .btn-sheet {
+      background: #137333;
+      color: #fff;
+      border: 1px solid #0d5325;
+      border-radius: 9px;
+      padding: 8px 15px;
+      font-weight: 800;
+    }
+    .btn-sheet:hover:not(:disabled) { background: #0d5325; }
     .btn-primary {
       background: var(--emerald);
       color: #fff;
       border: 1px solid var(--emerald-dark);
       border-radius: 9px;
-      padding: 8px 15px;
+      padding: 8px 14px;
       font-weight: 800;
     }
     .btn-primary:hover { background: var(--emerald-dark); }
@@ -133,7 +143,7 @@
       color: #fff;
       border: 1px solid var(--amber-dark);
       border-radius: 9px;
-      padding: 8px 15px;
+      padding: 8px 14px;
       font-weight: 800;
     }
     .btn-accent:hover { background: var(--amber-dark); }
@@ -142,7 +152,7 @@
       color: var(--forest-mid);
       border: 1px solid #b2cbc0;
       border-radius: 9px;
-      padding: 8px 13px;
+      padding: 8px 12px;
       font-weight: 700;
     }
     .btn-secondary:hover { background: #e6f2ec; }
@@ -509,10 +519,10 @@
     <div class="wrap">
       <div class="mast-top">
         <span class="badge-pill">TRADING SYSTEM CHECKLIST</span>
-        <span>5단계 원칙 점검 · 자금관리 · 드로다운 방어</span>
+        <span>5단계 원칙 점검 · 구글 시트 자동 누적 기록</span>
       </div>
       <h1>주식 매매 5단계 원칙 체크리스트</h1>
-      <p>매매 날짜와 종목을 기록하고 1~5단계 항목별 YES / NO 및 단계별·종합 의견을 작성해 PDF로 보관하세요.</p>
+      <p>매매 날짜와 종목을 기록하고 1~5단계 항목별 YES / NO 및 의견을 작성해 구글 시트나 PDF로 보관하세요.</p>
     </div>
   </header>
 
@@ -531,8 +541,9 @@
       <div class="toolbar no-print">
         <h2 class="toolbar-title">매매 기록 정보</h2>
         <div class="btn-group">
-          <button type="button" class="btn-secondary" onclick="resetForm()">선택·의견 초기화</button>
-          <button type="button" class="btn-primary" onclick="saveRecord()">기록 저장하기</button>
+          <button type="button" class="btn-secondary" onclick="resetForm()">초기화</button>
+          <button type="button" class="btn-primary" onclick="saveRecordLocal()">브라우저 보관</button>
+          <button type="button" class="btn-sheet" id="btnSendSheet" onclick="sendToGoogleSheet()">구글 시트에 저장</button>
           <button type="button" class="btn-accent" onclick="exportToPDF()">PDF 저장 / 인쇄</button>
         </div>
       </div>
@@ -590,7 +601,7 @@
     <!-- 브라우저 저장 기록 -->
     <section class="card no-print" id="historyCard">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:16.5px; color:var(--forest-mid);">저장된 매매 점검 기록 (브라우저 보관)</h3>
+        <h3 style="margin:0; font-size:16.5px; color:var(--forest-mid);">임시 보관된 매매 점검 기록</h3>
         <button type="button" class="btn-secondary" style="font-size:12px; padding:5px 10px;" onclick="clearAllHistory()">전체 기록 삭제</button>
       </div>
       <div class="history-list" id="historyList"></div>
@@ -598,6 +609,8 @@
   </main>
 
   <script>
+    const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbyS9TOnw2KPRaTxcw09NO57TcpqgFAECCm4gkmYS3b0FhPXjT5I5LCXdvujCJABlQ1D/exec';
+
     const STORAGE_KEY_CURRENT = 'trading_5stage_current_v1';
     const STORAGE_KEY_HISTORY = 'trading_5stage_history_v1';
 
@@ -659,7 +672,6 @@
       }
     ];
 
-    // 상태 객체: answers = { "stage1-0": "YES" | "NO" }, opinions = { "stage1": "..." }
     let state = {
       answers: {},
       opinions: {},
@@ -742,7 +754,6 @@
     }
 
     function setAnswer(key, choice) {
-      // 이미 선택된 버튼을 다시 누르면 선택 해제
       if (state.answers[key] === choice) {
         delete state.answers[key];
       } else {
@@ -758,7 +769,7 @@
       persistCurrent();
     }
 
-    function updateSummary() {
+    function getSummaryStats() {
       let totalQ = 0;
       let yesTotal = 0;
       let noTotal = 0;
@@ -772,6 +783,19 @@
         });
       });
 
+      const s1Answers = [0, 1, 2, 3, 4, 5].map(i => state.answers[`stage1-${i}`]);
+      const s1HasNo = s1Answers.includes('NO');
+      const s1AllYes = s1Answers.every(a => a === 'YES');
+
+      let stage1Status = '점검 미완료';
+      if (s1HasNo) stage1Status = '위험 신호 (NO 발생)';
+      else if (s1AllYes) stage1Status = '1단계 통과 (6/6 YES)';
+
+      return { totalQ, yesTotal, noTotal, s1HasNo, s1AllYes, stage1Status };
+    }
+
+    function updateSummary() {
+      const { totalQ, yesTotal, noTotal, s1HasNo, s1AllYes, stage1Status } = getSummaryStats();
       const answered = yesTotal + noTotal;
       const pct = Math.round((answered / totalQ) * 100);
       const yesPct = answered === 0 ? 0 : Math.round((yesTotal / answered) * 100);
@@ -781,26 +805,74 @@
       document.getElementById('ynSummaryText').textContent = `YES ${yesTotal}개 · NO ${noTotal}개`;
       document.getElementById('yesRateText').textContent = `응답 대비 YES 비율: ${yesPct}%`;
 
-      // 1단계 살아남기 6개 문항 판정
-      const s1Answers = [0, 1, 2, 3, 4, 5].map(i => state.answers[`stage1-${i}`]);
-      const s1HasNo = s1Answers.includes('NO');
-      const s1AllYes = s1Answers.every(a => a === 'YES');
-
       const verdictEl = document.getElementById('stage1Verdict');
       const subEl = document.getElementById('stage1Sub');
+      verdictEl.textContent = stage1Status;
 
       if (s1HasNo) {
-        verdictEl.textContent = '위험 신호 (NO 항목 발생)';
         verdictEl.className = 'verdict-fail';
         subEl.textContent = '1단계 리스크 관리 원칙 위반 항목을 즉시 점검하세요.';
       } else if (s1AllYes) {
-        verdictEl.textContent = '1단계 통과 (6/6 YES)';
         verdictEl.className = 'verdict-pass';
         subEl.textContent = '손실 한도 및 포지션 원칙이 잘 지켜졌습니다.';
       } else {
-        verdictEl.textContent = '점검 진행 중';
         verdictEl.className = 'verdict-warn';
         subEl.textContent = '6개 항목 모두 YES여야 안전합니다.';
+      }
+    }
+
+    async function sendToGoogleSheet() {
+      const date = document.getElementById('tradeDate').value || '날짜 미입력';
+      const stock = document.getElementById('stockName').value.trim() || '종목 미입력';
+      const phase = document.getElementById('tradePhase').value;
+      const strategy = document.getElementById('strategyNote').value.trim();
+      const { yesTotal, noTotal, stage1Status } = getSummaryStats();
+
+      const detailList = [];
+      STAGES_DATA.forEach((s, sIdx) => {
+        s.questions.forEach((_, qIdx) => {
+          const ans = state.answers[`${s.id}-${qIdx}`] || '-';
+          detailList.push(`${sIdx + 1}-${qIdx + 1}:${ans}`);
+        });
+      });
+
+      const payload = {
+        date,
+        stock,
+        phase,
+        strategy,
+        yesCount: yesTotal,
+        noCount: noTotal,
+        stage1Verdict: stage1Status,
+        op1: state.opinions.stage1 || '',
+        op2: state.opinions.stage2 || '',
+        op3: state.opinions.stage3 || '',
+        op4: state.opinions.stage4 || '',
+        op5: state.opinions.stage5 || '',
+        finalOpinion: state.finalOpinion || '',
+        detailAnswers: detailList.join(' | ')
+      };
+
+      const btn = document.getElementById('btnSendSheet');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '시트 전송 중...';
+
+      try {
+        await fetch(GOOGLE_SHEET_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        saveRecordLocal(true);
+        alert(`[${date} · ${stock}] 데이터가 구글 시트에 전송되었습니다!`);
+      } catch (err) {
+        alert('구글 시트 전송 중 오류가 발생했습니다: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
       }
     }
 
@@ -813,17 +885,12 @@
       updateSummary();
     }
 
-    function saveRecord() {
+    function saveRecordLocal(silent = false) {
       const date = document.getElementById('tradeDate').value || '날짜 미입력';
       const stock = document.getElementById('stockName').value.trim() || '종목 미입력';
       const phase = document.getElementById('tradePhase').value;
       const strategy = document.getElementById('strategyNote').value.trim();
-
-      let yesCnt = 0, noCnt = 0;
-      Object.values(state.answers).forEach(v => {
-        if (v === 'YES') yesCnt++;
-        if (v === 'NO') noCnt++;
-      });
+      const { yesTotal, noTotal } = getSummaryStats();
 
       const record = {
         id: Date.now(),
@@ -831,20 +898,22 @@
         stock,
         phase,
         strategy,
-        summary: `YES ${yesCnt} / NO ${noCnt}`,
+        summary: `YES ${yesTotal} / NO ${noTotal}`,
         snapshot: JSON.parse(JSON.stringify(state))
       };
 
       historyRecords.unshift(record);
       localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyRecords));
       renderHistory();
-      alert(`[${date} · ${stock}] 체크리스트 기록이 저장되었습니다.`);
+      if (!silent) {
+        alert(`[${date} · ${stock}] 브라우저에 임시 보관되었습니다.`);
+      }
     }
 
     function renderHistory() {
       const listEl = document.getElementById('historyList');
       if (historyRecords.length === 0) {
-        listEl.innerHTML = `<div style="color:var(--muted); font-size:13.5px; padding:6px 0;">저장된 기록이 없습니다. 상단의 <strong>기록 저장하기</strong> 버튼을 누르면 이곳에 보관됩니다.</div>`;
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:13.5px; padding:6px 0;">보관된 기록이 없습니다.</div>`;
         return;
       }
 
@@ -885,7 +954,7 @@
     }
 
     function clearAllHistory() {
-      if (!confirm('저장된 모든 기록을 삭제하시겠습니까?')) return;
+      if (!confirm('보관된 모든 기록을 삭제하시겠습니까?')) return;
       historyRecords = [];
       localStorage.removeItem(STORAGE_KEY_HISTORY);
       renderHistory();
